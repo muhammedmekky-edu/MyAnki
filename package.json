@@ -1,0 +1,25 @@
+{
+  "name": "my-anki-offline",
+  "version": "1.0.0",
+  "description": "100% offline Anki-style flashcard app with Excel deck ingestion, SM-2 spaced repetition, and Excel-backed performance analytics.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/app.test.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "keywords": [
+    "anki",
+    "flashcards",
+    "spaced-repetition",
+    "active-recall",
+    "excel",
+    "offline"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "xlsx": "file:vendor/xlsx-0.20.3.tgz"
+  }
+}

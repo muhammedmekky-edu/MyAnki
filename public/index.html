@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="anki-light" data-font="sans" data-width="normal">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyAnki — Offline Active Recall &amp; Spaced Repetition</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <button type="button" class="brand" id="brandHomeBtn" title="Go to Decks">
+        <svg class="brand-icon" viewBox="0 0 28 28" aria-hidden="true">
+          <rect x="2" y="2" width="24" height="24" rx="6" fill="currentColor" opacity="0.14"/>
+          <path d="M14 5.5l2.4 5.2 5.6.7-4.1 3.9 1.1 5.6L14 18.2l-5 2.7 1.1-5.6-4.1-3.9 5.6-.7L14 5.5z" fill="currentColor"/>
+        </svg>
+        <div>
+          <div class="brand-title">MyAnki</div>
+          <div class="brand-sub">Offline Excel Flashcards</div>
+        </div>
+      </button>
+
+      <nav class="topnav" aria-label="Main navigation">
+        <button class="nav-btn active" aria-current="page" data-view="decks">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4.5A1.5 1.5 0 014.5 3h11A1.5 1.5 0 0117 4.5v2A1.5 1.5 0 0115.5 8h-11A1.5 1.5 0 013 6.5v-2zm0 6A1.5 1.5 0 014.5 9h11a1.5 1.5 0 011.5 1.5v5a1.5 1.5 0 01-1.5 1.5h-11A1.5 1.5 0 013 15.5v-5z" fill="currentColor"/></svg>
+          <span>Decks</span>
+        </button>
+        <button class="nav-btn" data-view="study" id="navStudyBtn">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3.5A1.5 1.5 0 015.5 2h9A1.5 1.5 0 0116 3.5v13a1.5 1.5 0 01-1.5 1.5h-9A1.5 1.5 0 014 16.5v-13zm3 3v1.5h6V6.5H7zm0 3.5v1.5h6V10H7zm0 3.5V15h4v-1.5H7z" fill="currentColor"/></svg>
+          <span>Study</span>
+        </button>
+        <button class="nav-btn" data-view="analytics">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 15.5a.75.75 0 01.75-.75h12.5a.75.75 0 010 1.5H3.75A.75.75 0 013 15.5zM5 13V9.5h2.2V13H5zm3.9 0V6.5h2.2V13H8.9zm3.9 0V4h2.2v9h-2.2z" fill="currentColor"/></svg>
+          <span>Insights</span>
+        </button>
+        <button class="nav-btn" data-view="settings">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.53 1.53 0 01-2.29.95c-1.35-.8-2.92.77-2.12 2.12.54.9.07 2.04-.95 2.29-1.56.38-1.56 2.6 0 2.98 1.02.25 1.49 1.39.95 2.29-.8 1.35.77 2.92 2.12 2.12.9-.54 2.04-.07 2.29.95.38 1.56 2.6 1.56 2.98 0 .25-1.02 1.39-1.49 2.29-.95 1.35.8 2.92-.77 2.12-2.12-.54-.9-.07-2.04.95-2.29 1.56-.38 1.56-2.6 0-2.98-1.02-.25-1.49-1.39-.95-2.29.8-1.35-.77-2.92-2.12-2.12-.9.54-2.04.07-2.29-.95zM10 12.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z" fill="currentColor"/></svg>
+          <span>Options</span>
+        </button>
+      </nav>
+
+      <div class="topbar-status">
+        <span class="pill-badge offline-badge" title="100% local &amp; offline">Offline</span>
+        <span class="save-indicator" id="saveIndicator" aria-live="polite">Saved</span>
+      </div>
+    </header>
+
+    <div id="globalAlert" class="global-alert hidden" role="alert"></div>
+
+    <main class="main-content">
+      <!-- VIEW 1: DECKS -->
+      <section id="view-decks" class="view active">
+        <div class="view-header">
+          <div>
+            <h1>Your Decks</h1>
+            <p class="muted" id="decksFolderSubtitle">Choose a deck or pick up where you left off.</p>
+          </div>
+          <div class="header-actions">
+            <input type="file" id="importExcelInput" accept=".xlsx,.xls,.csv" class="hidden">
+            <button class="btn btn-secondary" id="importExcelBtn">Import Excel</button>
+            <button class="btn btn-secondary" id="reloadDecksBtn">Reload Folder</button>
+            <button class="btn btn-secondary" id="bookmarkedQueueBtn" disabled>Bookmarked</button>
+            <button class="btn btn-secondary" id="focusAllWeakBtn">Focus Weak Cards</button>
+          </div>
+        </div>
+
+        <div class="deck-hero" id="deckHero"></div>
+        <div class="summary-strip" id="decksSummaryStrip"></div>
+        <div class="deck-filters">
+          <input type="search" class="text-input" id="deckSearch" placeholder="Find a deck" aria-label="Find a deck">
+          <select class="select-input" id="deckSort" aria-label="Sort decks">
+            <option value="name">By name</option><option value="due">Most due</option><option value="mastery">Highest mastery</option>
+          </select>
+          <button class="btn btn-secondary" id="favoritesFilter" aria-pressed="false">Favorites</button>
+          <button class="btn btn-secondary" id="deckLayout" aria-pressed="false">Card view</button>
+        </div>
+        <p id="decksStatus" class="muted view-status" role="status"></p>
+        <p id="deckActionStatus" class="muted view-status" role="status"></p>
+        <div id="deckCards" class="deck-cards"></div>
+
+        <div class="card-panel deck-list" id="deckList">
+          <div class="deck-table-wrap">
+            <table class="deck-table">
+              <thead>
+                <tr>
+                  <th>Deck / Parts</th>
+                  <th class="num-col">New</th>
+                  <th class="num-col">Learning</th>
+                  <th class="num-col">Due</th>
+                  <th class="num-col">Mastery</th>
+                  <th class="actions-col">Study Actions</th>
+                </tr>
+              </thead>
+              <tbody id="decksTableBody"></tbody>
+            </table>
+          </div>
+          <div id="decksEmptyState" class="empty-state hidden">
+            <h3>No Excel Decks Found</h3>
+            <p>Drop any <code>.xlsx</code>, <code>.xls</code>, or <code>.csv</code> file with <code>question</code> and <code>answer</code> columns into your <code>decks\</code> folder, or click <strong>Import Excel</strong> above.</p>
+          </div>
+        </div>
+        <details class="card-panel removed-decks" id="removedDecks" hidden>
+          <summary id="removedDecksSummary">Removed decks</summary>
+          <ul id="removedDecksList"></ul>
+        </details>
+      </section>
+
+      <!-- VIEW 2: STUDY / EXAM -->
+      <section id="view-study" class="view">
+        <div id="studyIdleState" class="card-panel empty-state hidden">
+          <h2>Pick a Deck to Start Studying</h2>
+          <p class="muted">Select <strong>Study Due</strong>, <strong>Exam All</strong>, or <strong>Focus Weak</strong> from the Decks screen.</p>
+          <button class="btn btn-primary" id="backToDecksIdleBtn">Go to Decks</button>
+        </div>
+
+        <div id="studyActiveContainer" class="hidden">
+          <div class="study-toolbar">
+            <div class="study-meta-left">
+              <button class="btn btn-ghost btn-sm" id="exitStudyBtn">&larr; Decks</button>
+              <span class="mode-badge" id="studyModeBadge">Spaced</span>
+              <span class="study-deck-title" id="studyDeckTitle"></span>
+            </div>
+            <div class="study-meta-right">
+              <button class="btn btn-secondary btn-sm" id="studyShuffleToggleBtn" title="Shortcut: S">
+                Shuffle: Off
+              </button>
+              <span class="study-progress-text" id="studyProgressText">0 / 0</span>
+              <button class="btn btn-secondary btn-sm" id="studyFocusBtn" aria-pressed="false">Focus view</button>
+              <button class="btn btn-secondary btn-sm" id="studyFullscreenBtn" aria-pressed="false">Fullscreen</button>
+              <button class="btn btn-secondary btn-sm" id="finishSessionEarlyBtn">Finish &amp; Analyze</button>
+            </div>
+          </div>
+
+          <div class="progress-track" role="progressbar" aria-label="Cards reviewed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="progress-fill" id="studyProgressBar"></div>
+          </div>
+
+          <div class="flashcard-stage">
+            <article class="flashcard" id="flashcardBox">
+              <div class="flashcard-header">
+                <span class="part-pill" id="cardPartPill">General</span>
+                <div class="card-stats-pills" id="cardStatsPills"></div>
+              </div>
+
+              <div class="flashcard-body" id="flashcard-body">
+                <div class="card-face card-question">
+                  <div class="face-label">Question</div>
+                  <div class="card-text" id="cardQuestionText" dir="auto"></div>
+                </div>
+
+                <div class="card-divider hidden" id="cardDivider"></div>
+
+                <div class="card-face card-answer hidden" id="cardAnswerBox" tabindex="-1" aria-label="Answer">
+                  <div class="face-label">Answer</div>
+                  <div class="card-text" id="cardAnswerText" dir="auto"></div>
+                </div>
+              </div>
+
+              <div class="flashcard-footer">
+                <div id="showAnswerWrap" class="rating-actions">
+                  <button class="btn btn-primary btn-lg" id="showAnswerBtn" aria-controls="cardAnswerBox">
+                    Show Answer <kbd>Space</kbd>
+                  </button>
+                </div>
+
+                <div id="ratingButtonsWrap" class="rating-grid hidden">
+                  <button class="rate-btn rate-again" data-rating="again">
+                    <span class="rate-interval" id="intervalAgain">10m</span>
+                    <span class="rate-title">Again <kbd>1</kbd></span>
+                  </button>
+                  <button class="rate-btn rate-hard" data-rating="hard">
+                    <span class="rate-interval" id="intervalHard">12h</span>
+                    <span class="rate-title">Hard <kbd>2</kbd></span>
+                  </button>
+                  <button class="rate-btn rate-good" data-rating="good">
+                    <span class="rate-interval" id="intervalGood">1d</span>
+                    <span class="rate-title">Good <kbd>3</kbd></span>
+                  </button>
+                  <button class="rate-btn rate-easy" data-rating="easy">
+                    <span class="rate-interval" id="intervalEasy">4d</span>
+                    <span class="rate-title">Easy <kbd>4</kbd></span>
+                  </button>
+                </div>
+                <div class="study-actions">
+                  <span id="reviewStatus" role="status"></span>
+                  <button class="btn btn-ghost btn-sm" id="undoRatingBtn">Undo rating</button>
+                  <button class="btn btn-ghost btn-sm" id="bookmarkBtn" aria-pressed="false">Bookmark</button>
+                  <details id="cardNote"><summary>Note</summary>
+                    <textarea id="cardNoteInput" class="text-input" rows="3" aria-label="Personal note"></textarea>
+                  </details>
+                  <span class="muted small hidden" id="studyTimer"></span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div id="studyCompleteContainer" class="hidden"></div>
+      </section>
+
+      <!-- VIEW 3: ANALYTICS & FOCUS -->
+      <section id="view-analytics" class="view">
+        <div class="view-header">
+          <div>
+            <h1>Performance Analysis &amp; Focus Guide</h1>
+            <p class="muted">Computed from your long-term history in <code>data/study_memory.xlsx</code></p>
+          </div>
+          <div class="header-actions">
+            <select id="analyticsDeckFilter" class="select-input" aria-label="Filter analytics by deck">
+              <option value="">All Decks</option>
+            </select>
+            <button class="btn btn-primary" id="analyticsPracticeWeakBtn">Practice Top Weak Cards</button>
+          </div>
+        </div>
+
+        <p id="analyticsStatus" class="muted view-status" role="status"></p>
+        <div id="analyticsFocusBanner" class="focus-banner"></div>
+        <div id="analyticsKpiGrid" class="kpi-grid"></div>
+
+        <div class="analytics-two-col">
+          <div class="card-panel">
+            <div class="panel-head">
+              <h2>Exam &amp; Study Score Trend</h2>
+              <span class="muted small">Recent sessions over time</span>
+            </div>
+            <div id="trendChartContainer" class="trend-chart-wrap"></div>
+          </div>
+
+          <div class="card-panel">
+            <div class="panel-head">
+              <h2>Parts / Topics Priority Ranking</h2>
+              <span class="muted small">Sorted by weakest first</span>
+            </div>
+            <div id="partsRankingContainer" class="table-scroll"></div>
+          </div>
+        </div>
+
+        <div class="analytics-two-col">
+          <section class="card-panel"><div class="panel-head"><h2>Study activity</h2><span class="muted small">Last 28 days</span></div><div id="activityGrid"></div></section>
+          <section class="card-panel"><div class="panel-head"><h2>Rating distribution</h2></div><div id="ratingDistribution"></div></section>
+        </div>
+        <div class="card-panel">
+          <div class="panel-head">
+            <h2>Questions to Focus On (Weak, Leech &amp; Regressing)</h2>
+            <span class="muted small">Open a question to reveal its answer</span>
+          </div>
+          <div id="focusQuestionsContainer" class="table-scroll"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: SETTINGS / OPTIONS -->
+      <section id="view-settings" class="view">
+        <div class="view-header">
+          <div>
+            <h1>App Options &amp; Appearance</h1>
+            <p class="muted">Preferences auto-save locally to <code>data/settings.json</code></p>
+          </div>
+          <div class="header-actions">
+            <a class="btn btn-secondary" href="/api/memory/download">Download Memory (.xlsx)</a>
+          </div>
+        </div>
+
+        <div class="settings-grid">
+          <div class="card-panel">
+            <h2>Theme</h2>
+            <div class="swatch-grid" id="themeSwatchGrid"></div>
+
+            <h2 class="mt-lg">Typography &amp; Card Layout</h2>
+            <div class="form-row">
+              <label for="motionSelect">Motion</label>
+              <select id="motionSelect" class="select-input">
+                <option value="subtle">Subtle</option><option value="full">Full</option><option value="off">Off</option>
+              </select>
+            </div>
+            <div class="form-row checkbox-row">
+              <label class="switch-label"><input type="checkbox" id="flipCheckbox"><span>Flip short flashcards</span></label>
+            </div>
+            <div class="form-row">
+              <label for="fontFamilySelect">Card &amp; UI Font</label>
+              <select id="fontFamilySelect" class="select-input">
+                <option value="sans">System Sans (Segoe UI)</option>
+                <option value="serif">Academic Serif (Georgia)</option>
+                <option value="mono">Monospace (Consolas)</option>
+                <option value="rounded">Clean Rounded (Verdana)</option>
+                <option value="arabic">Arabic-Friendly (Tahoma)</option>
+              </select>
+            </div>
+
+            <div class="form-row">
+              <label for="fontSizeSlider">Card Font Size: <strong id="fontSizeValue">22px</strong></label>
+              <input type="range" id="fontSizeSlider" min="16" max="36" step="1" value="22">
+            </div>
+
+            <div class="form-row">
+              <label for="cardWidthSelect">Card Width</label>
+              <select id="cardWidthSelect" class="select-input">
+                <option value="compact">Compact (640px)</option>
+                <option value="normal">Normal (820px)</option>
+                <option value="wide">Wide (1020px)</option>
+              </select>
+            </div>
+
+            <div class="preview-card-mini">
+              <div class="face-label">Live Font Preview</div>
+              <div class="card-text" dir="auto">Active Recall builds durable memory — التكرار المتباعد يقوي الذاكرة.</div>
+            </div>
+          </div>
+
+          <div class="card-panel">
+            <h2>Study Behavior &amp; Excel Storage</h2>
+            <div class="form-row">
+              <label for="dailyGoalInput">Daily review goal</label>
+              <input type="number" id="dailyGoalInput" class="text-input" min="1" max="1000" value="30">
+            </div>
+            <div class="form-row checkbox-row">
+              <label class="switch-label"><input type="checkbox" id="timerCheckbox"><span>Show study timer</span></label>
+            </div>
+
+            <div class="form-row">
+              <label for="orderModeSelect">Default Question Order</label>
+              <select id="orderModeSelect" class="select-input">
+                <option value="standard">Standard (Due first, then sheet order)</option>
+                <option value="shuffle">Shuffle Questions</option>
+                <option value="weakest-first">Weakest First (Smart Priority)</option>
+              </select>
+            </div>
+
+            <div class="form-row checkbox-row">
+              <label class="switch-label">
+                <input type="checkbox" id="shuffleCheckbox">
+                <span>Shuffle Questions by default</span>
+              </label>
+            </div>
+
+            <div class="form-row">
+              <label for="dailyNewLimitInput">New Cards per Spaced Session</label>
+              <input type="number" id="dailyNewLimitInput" class="text-input" min="5" max="500" value="25">
+            </div>
+
+            <div class="form-row">
+              <label for="decksDirInput">Excel Decks Folder Path</label>
+              <div class="input-with-btn">
+                <input type="text" id="decksDirInput" class="text-input" placeholder="Leave blank for default decks\ folder">
+                <button class="btn btn-secondary" id="saveDecksDirBtn">Apply</button>
+              </div>
+              <small class="muted" id="resolvedDecksDirText"></small>
+            </div>
+
+            <div class="storage-info-box">
+              <div><strong>Memory Workbook:</strong></div>
+              <code id="memoryPathText"></code>
+              <p class="muted small mt-sm">Reviews save locally as you study. Excel syncs automatically, including after you close an open workbook. The app keeps the seven most recent daily backups in <code>data\backups\</code>.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="dropDeckDialog" aria-labelledby="dropDeckTitle" aria-describedby="dropDeckDescription">
+    <form method="dialog">
+      <h2 id="dropDeckTitle">Drop deck?</h2>
+      <p id="dropDeckDescription"></p>
+      <div class="header-actions">
+        <button class="btn btn-secondary" value="cancel" autofocus>Cancel</button>
+        <button class="btn btn-warn" value="drop">Drop deck</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="importChoice">
+    <form method="dialog">
+      <h2>Deck already exists</h2>
+      <p>Choose how to import this file.</p>
+      <div class="header-actions">
+        <button class="btn btn-secondary" value="cancel" autofocus>Cancel</button>
+        <button class="btn btn-primary" value="keep">Keep Both</button>
+        <button class="btn btn-warn" value="replace">Replace</button>
+      </div>
+    </form>
+  </dialog>
+  <script src="local.js" defer></script>
+  <script src="motion.js" defer></script>
+  <script src="decks.js" defer></script>
+  <script src="insights.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
