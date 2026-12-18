@@ -1,0 +1,14 @@
+/node_modules/
+/data/
+/decks/
+/scripts/createSampleDeck.js
+**/.myanki-removed/
+*.xlsx
+*.xls
+*.csv
+.env
+.env.*
+*.log
+*.tmp
+Thumbs.db
+.DS_Store
