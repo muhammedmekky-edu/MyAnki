@@ -6,7 +6,13 @@ MyAnki is an offline flashcard app for studying from Excel and CSV decks. It use
 
 ## Get started
 
-Requirements are Node.js 22 or newer, npm, and a modern browser.
+### Windows portable ZIP
+
+Download the Windows x64 ZIP from [Releases](https://github.com/muhammedmekky-edu/MyAnki/releases), extract the whole folder to a writable location, and double-click `start.bat`. Keep the console open while studying. The ZIP includes the Node.js runtime and spreadsheet library, so you can start without installing either one or connecting to the internet. Use your existing browser.
+
+### Run from source
+
+You’ll need Node.js 22 or newer, npm, and a modern browser.
 
 ```sh
 npm ci --offline --no-audit
